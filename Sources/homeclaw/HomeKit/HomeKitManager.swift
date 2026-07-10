@@ -707,6 +707,64 @@ final class HomeKitManager: NSObject, Observable {
 
     // MARK: - Scene Management
 
+    /// Renames a visible scene in place while preserving its UUID and trigger references.
+    func renameScene(
+        sceneID: String,
+        newName: String,
+        homeID: String? = nil,
+        dryRun: Bool = false
+    ) async throws -> [String: Any] {
+        await waitForReady()
+        if Self.isDemoMode {
+            guard let result = DemoFixtures.renameScene(id: sceneID, newName: newName, dryRun: dryRun) else {
+                throw ControlError.sceneNotFound(sceneID)
+            }
+            return result
+        }
+
+        let targetHomes = filteredHomes(homeID: homeID)
+        for home in targetHomes {
+            guard let actionSet = home.actionSets.first(where: {
+                $0.uniqueIdentifier.uuidString.caseInsensitiveCompare(sceneID) == .orderedSame
+                    || $0.name.localizedCaseInsensitiveCompare(sceneID) == .orderedSame
+            }) else { continue }
+
+            let oldName = actionSet.name
+            let result: [String: Any] = [
+                "old_name": oldName,
+                "new_name": newName,
+                "id": actionSet.uniqueIdentifier.uuidString,
+                "home": home.name,
+                "action_count": actionSet.actions.count,
+                "dry_run": dryRun,
+            ]
+            if dryRun { return result }
+
+            try await homeKitAsync { actionSet.updateName(newName, completionHandler: $0) }
+            AppLogger.homekit.info("[\(home.name)] Renamed scene '\(oldName)' → '\(newName)'")
+
+            var renamedResult = result
+            renamedResult["renamed"] = true
+            renamedResult["dry_run"] = false
+            return renamedResult
+        }
+
+        for home in targetHomes {
+            let isHidden = allActionSets(in: home).contains { entry in
+                entry.hidden
+                    && (entry.actionSet.uniqueIdentifier.uuidString.caseInsensitiveCompare(sceneID) == .orderedSame
+                        || entry.actionSet.name.localizedCaseInsensitiveCompare(sceneID) == .orderedSame)
+            }
+            if isHidden {
+                throw ControlError.invalidArgument(
+                    "'\(sceneID)' is a hidden trigger-owned scene and can't be renamed."
+                )
+            }
+        }
+
+        throw ControlError.sceneNotFound(sceneID)
+    }
+
     func deleteScene(name: String, homeName: String? = nil, dryRun: Bool = false) async throws -> [String: Any] {
         await waitForReady()
         if Self.isDemoMode {

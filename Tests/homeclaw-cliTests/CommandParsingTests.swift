@@ -156,6 +156,15 @@ struct SceneCommandParsingTests {
         #expect(try DeleteScene.parse(["Old Scene"]).name == "Old Scene")
         #expect(throws: (any Error).self) { _ = try DeleteScene.parse([]) }
     }
+
+    @Test("rename-scene takes scene + new name")
+    func renameScene() throws {
+        let command = try RenameScene.parse(["Old Scene", "Z Old Scene", "--dry-run"])
+        #expect(command.scene == "Old Scene")
+        #expect(command.newName == "Z Old Scene")
+        #expect(command.dryRun == true)
+        #expect(throws: (any Error).self) { _ = try RenameScene.parse(["Old Scene"]) }
+    }
 }
 
 // MARK: - events / webhook-log (numeric + since options)

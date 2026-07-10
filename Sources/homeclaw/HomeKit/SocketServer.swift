@@ -801,6 +801,20 @@ final class SocketServer: @unchecked Sendable {
                     dryRun: parseBool(args, key: "dry_run")
                 )
 
+            case "rename_scene":
+                guard let sceneID = args["id"] as? String ?? args["scene"] as? String else {
+                    return encodeResponse(success: false, error: "Missing 'id' or 'scene' argument")
+                }
+                guard let newName = args["new_name"] as? String ?? args["name"] as? String else {
+                    return encodeResponse(success: false, error: "Missing 'new_name' or 'name' argument")
+                }
+                result = try await hk.renameScene(
+                    sceneID: sceneID,
+                    newName: newName,
+                    homeID: args["home"] as? String,
+                    dryRun: parseBool(args, key: "dry_run")
+                )
+
             case "assign_rooms":
                 guard let assignments = args["assignments"] as? [[String: String]] else {
                     return encodeResponse(success: false, error: "Missing 'assignments' array")

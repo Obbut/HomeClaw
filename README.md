@@ -198,6 +198,8 @@ homeclaw-cli get-scene "Good Night" --json        # Full detail: all actions
 homeclaw-cli trigger "Good Night"
 
 # Scene management
+homeclaw-cli rename-scene "Movie Night" "Z Movie Night" --dry-run
+homeclaw-cli rename-scene "Movie Night" "Z Movie Night"
 homeclaw-cli delete-scene "Old Scene"
 homeclaw-cli import-scene scene.json --dry-run   # Preview before creating
 homeclaw-cli import-scene scene.json              # Create scene from JSON
@@ -929,7 +931,7 @@ Sources/
     Info.plist             NSPrincipalClass: MacOSController
   homeclaw-cli/            CLI tool (SPM executable + Xcode target)
     Commands/              list, get, set, search, scenes, get-scene, status, config, device-map,
-                           events, triggers, delete-scene, import-scene, assign-rooms
+                           events, triggers, rename-scene, delete-scene, import-scene, assign-rooms
     SocketClient.swift     Direct socket communication
 Resources/                 Info.plist, entitlements, app icons
 scripts/

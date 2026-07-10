@@ -253,6 +253,33 @@ enum DemoFixtures {
         return ["updated": true, "name": scenes[idx].name, "id": scenes[idx].id, "home": homeName, "action_count": actions.count]
     }
 
+    /// Renames a demo scene while preserving its stable identifier and actions.
+    @MainActor
+    static func renameScene(id: String, newName: String, dryRun: Bool) -> [String: Any]? {
+        guard let index = scenes.firstIndex(where: { $0.matches(id) }) else { return nil }
+        let scene = scenes[index]
+        if dryRun {
+            return [
+                "dry_run": true,
+                "old_name": scene.name,
+                "new_name": newName,
+                "id": scene.id,
+                "home": homeName,
+                "action_count": scene.actionCount,
+            ]
+        }
+        scenes[index].name = newName
+        return [
+            "renamed": true,
+            "old_name": scene.name,
+            "new_name": newName,
+            "id": scene.id,
+            "home": homeName,
+            "action_count": scene.actionCount,
+            "dry_run": false,
+        ]
+    }
+
     @MainActor
     static func deleteScene(name: String, dryRun: Bool) -> [String: Any]? {
         guard let idx = scenes.firstIndex(where: { $0.matches(name) }) else { return nil }

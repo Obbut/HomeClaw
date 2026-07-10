@@ -208,6 +208,17 @@ Repoints an existing scene at different accessories/values **without changing it
 
 > **Sandbox file access.** `homeclaw-cli` is sandboxed to the app group, so it can only open files under `~/Library/Group Containers/group.com.shahine.homeclaw/` (or system paths). Files in `/tmp`, `~/Desktop`, or agent temp dirs fail with *"couldn't be opened because you don't have permission to view it"* — this is **not** fixed by granting Full Disk Access. Pipe JSON via stdin (`-`), or place the file in the group container.
 
+### Rename a visible scene in place (CLI)
+
+Use `rename-scene` to change a scene's display name without replacing it. The scene UUID and any automation references remain intact.
+
+```bash
+homeclaw-cli rename-scene "Movie Night" "Z Movie Night" --dry-run
+homeclaw-cli rename-scene "Movie Night" "Z Movie Night"
+```
+
+Trigger-owned hidden action sets cannot be renamed because HomeKit restricts their mutation to Apple-private entitlements.
+
 ### Detach a hidden scene from a button (CLI)
 
 Buttons sometimes carry hidden, trigger-owned scenes (e.g. an auto-generated close-all fired alongside an open) that `get-scene` can see but `update-scene`/`delete-scene` cannot edit (they only search visible scenes). Detach them from the automation instead:

@@ -12,6 +12,7 @@ struct HomeKitCLI: ParsableCommand {
             Scenes.self,
             GetScene.self,
             Trigger.self,
+            RenameScene.self,
             DeleteScene.self,
             ImportScene.self,
             UpdateScene.self,
